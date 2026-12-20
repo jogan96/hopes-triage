@@ -167,8 +167,8 @@ You need:
 **1. Clone the repo**
 
 ```
-git clone https://github.com/jogan96/vault-healthcare.git
-cd vault-healthcare
+git clone https://github.com/jogan96/hopes-triage.git
+cd hopes-triage
 ```
 
 **2. Add the data.** Download the files from Google Drive into `data/raw/`:
