@@ -27,7 +27,7 @@ Biggest drivers of no-shows:
 
 * **Flat / minor factors with minimal effects:** Age, shift, day of week, hour, month, city/clinic tier, holidays, and rain show only small differences in this first pass.
 
-* **SMS caveat:** Only ~21.05% of booked rows (320,000 / 16.0% of all 2,000,000 rows) have an SMS log, and 72.0-hour reminder lead times sit higher (25.35%) than 2–48 hours (~16.0%–16.4%), while booking lead time and cancellations aren't captured in the data.
+* **SMS caveat:** Only ~21.05% of booked rows (320,000 / 16.0% of all 2,000,000 rows) have an SMS log. Rows with a 72.0-hour reminder lead time show a higher no-show rate (25.35%) than 2-48 hours (~16.0%-16.4%), but this comparison is confounded by the unbound booking window and should not be read as an effect of reminder timing. Booking lead time and cancellations are not captured in the data.
 
 ---
 
@@ -69,3 +69,5 @@ Many intuitive factors barely budge in raw breakdowns or regressions:
 
 ### 4. SMS Reminders: Important Nuances Before Drawing Conclusions
 * **Partial coverage (`has_sms`):** Only 320,000 of 1,519,953 booked appointments (21.05% of booked appointments, or 16.0% of all 2,000,000 rows) have an SMS log entry. `has_sms = False` means no reminder was sent (see DE-12). Coverage is consistent across distance buckets (~21.0%–21.2% have SMS logs), while "No SMS record" (1,199,953 rows) has a 22.31% no-show rate vs. 17.15% for delivered SMS.
+
+* **Booking-window confounding on 72-hour reminders:** Reminder lead time is constrained by booking lead time. Only appointments booked at least 3 days ahead are eligible for a 72-hour reminder, and the booking horizon for that group is unbounded above, whereas same-day and next-day bookings can only fall into the shorter buckets. Longer booking horizons plausibly carry a higher baseline no-show risk independent of any reminder, so booking window is associated with both exposure (reminder lead time) and outcome (no-show). The 25.35% vs. ~16.0%-16.4% gap therefore cannot be attributed to reminder timing alone. This cannot be tested here: the ledger has no booking timestamp, so no-show rate cannot be stratified by booking lead time within each reminder bucket. Treat the gap as an unadjusted association, not evidence that shifting reminders from 72h to 24-48h would reduce no-shows. Confirming that would require a randomised test within comparable booking-window bands, or a booking date field added to the data.
