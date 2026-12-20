@@ -211,7 +211,7 @@ Modelling and app decisions, recorded by Paul (MLE-01 to MLE-22).
 
 ## 4. Known Limitations & Next Steps
 
-- DE-01, DE-05 and DE-08 are still pending (see Section 1).
+- Conflicting patient details were resolved using each patient's most frequent value (DE-05), so an error repeated across visits would persist.
 - Unknown gender (2.1% of visits) cannot be included in gender-based fairness checks (DE-04).
 - Weather is per city, not per clinic (DE-09).
 - SMS records cover only about 16% of appointments, lab 7% and HMO 4%, so signals from those sources describe a minority of patients.
@@ -239,6 +239,8 @@ Owner: Sewa (@sewaesque).
 **Privacy review update (2026-12-05):** The files in PRs #50 (README step-by-step PR instructions), #51 (DE-12 update and change history rows), #53 (ML feature engineering and model training, reviewed after merge), #54 (initial operations EDA notebook), #55 (public holidays and weather, DE-18), #56 (no-show EDA notebook, report and decision log), #57 (operations and lab turnaround rerun notebook) and #58 (DE-18 follow-ups) were checked for data files, patient identifiers, example rows and credentials. None were found. Notes: the #54 notebook loaded data from a local file path, and the #56 PDF export showed a local path in its page footer and was removed after review. An earlier notebook PR, #49, was not approved because it held a saved preview of dataset rows; it has since been removed by GitHub Support (PR link returns 404, checked by @sewaesque; commit links return 404, checked by @jogan96). The contents of app/artifacts/model.joblib were not checked directly: Jessica reports from train.py that it holds only the trained model, the probability calibration and the risk thresholds, with no data rows, and a listing of its contents has been requested. The commit history and the deployed app were not yet checked.
 
 **Privacy review update (2026-12-07):** PR #61 (Streamlit migration) reviewed for privacy and responsible-use considerations. The regenerated `app/artifacts/summary.json` and `app/artifacts/overview.json` were checked for patient-level records and direct identifiers; none were identified in the reviewed aggregate outputs. Confirmed that `MIN_CELL` is set to 30 in `src/make_overview.py` and `min_cell_size` is set to 30 in `summary.json`. The displayed group counts in `summary.json` were above 30. Reviewed `docs/model_privacy_summary.md` and independently calculated the SHA-256 hash of `app/artifacts/model.joblib`, which matched the hash in the report. The model file was not opened or executed. Paul confirmed that the dataset contains no individual appointment records, Streamlit does not save or record user inputs, the app provides recommendations only, with staff retaining decision-making responsibility, and the 30-record suppression rule applies to the clinic-level kiosk statistics and lab turnaround breakdowns by test panel in `overview.json`. The repository has not yet been made public; final pre-publication checks remain outstanding.
+
+**Update (2026-12-20):** The repository has since been made public, and internal programme files (DATASET.md and CASE_STUDY.md) were removed from its full commit history.
 
 **Notebook rule (2026-12-05):** Notebooks must not save raw rows or previews of the data (such as df.head() outputs) in their saved outputs.
 
