@@ -224,9 +224,7 @@ Modelling and app decisions, recorded by Paul (MLE-01 to MLE-22).
 - **No official lab turnaround target exists.** Slow orders are flagged against a team-chosen benchmark per panel.
 - **Duplicate handling affects every rate.** 30,000 duplicate IDs are removed, and the keep rule changes counts if duplicates conflict.
 
-**Reminder lead-time gap is confounded by booking window.** The ledger has no booking date. `sms_lead_time_hours` captures reminder send timing rather than booking lead time (MLE-06, MLE-10). Appointments booked at least 3 days ahead can receive a 72-hour reminder, and that bucket is open-ended while shorter windows catch near-term bookings. The fix is to treat the 25.4% vs. ~16% gap as an observational association rather than proof of a reminder-timing effect.
-
-
+**Reminder lead-time gap is confounded by booking window.** The ledger has no booking date. `sms_lead_time_hours` captures reminder send timing rather than booking lead time (MLE-06, MLE-10). Appointments booked at least 3 days ahead can receive a 72-hour reminder, and that bucket is open-ended while shorter windows catch near-term bookings. The 25.4% vs. ~16% gap is therefore treated as an observational association, not proof of a reminder-timing effect.
 
 ---
 
