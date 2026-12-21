@@ -185,6 +185,7 @@ Modelling and app decisions, recorded by Paul (MLE-01 to MLE-22).
 - *Why:* The numbers must match the team's analysis (21.2% no-shows, typical wait 65 min, slowest 10% 111 min, lab 43 and 113 min, downtime 112 against 37 min). Lab orders with a result before the sample are excluded (none found); lab times are in minutes; walkout rate uses checked-in patients as defined in Section 2 (0.6%; corrected on 2026-12-21, it previously used all appointments)
 - *Presentation:* Plain-English labels ("typical", "9 in 10 patients wait less than this"), one computed takeaway per section, bars at least 15% above their chart's average highlighted, 7 cards in rows of 4 and 3, the distance chart included.
 - *Status:* Agreed with the team lead.
+- *Update (2026-12-21):* Flat charts (no-shows by weekday, lab time by panel, queue depth by clinic, SMS coverage by clinic) were replaced by one-line takeaways giving the range, following reviewer feedback.
 
 #### MLE-19 Layout: two tabs, Overview first
 - *Decision:* Tab 1 is the Overview (problem sections on top, model summary below); tab 2 is Triage.
@@ -353,4 +354,5 @@ These manual tests are preliminary observations only. They do not establish that
 | 2026-12-21 | Dashboard walkout rate now uses checked-in patients as the denominator, matching Section 2 (0.6% overall, 1.4% urban flagship mornings); MLE-18 updated | @jogan96 (for Stella) |
 | 2026-12-21 | Triage actions updated: confirmed patients get no follow-up, and do-not-disturb patients are not phoned (high risk gets a waitlist backfill instead); MLE-15 and fairness review section 5 updated | @jogan96 (for Paul) |
 | 2026-12-21 | Removed earlier visits and no-shows from the Triage form (zero model weight); MLE-07 updated. 72h reminder bar now highlighted, with a booking-window caveat | @jogan96 (for Paul) |
+| 2026-12-21 | Collapsed four flat charts into one-line takeaways; MLE-18 updated | @jogan96 (for Paul and Stella) |
 

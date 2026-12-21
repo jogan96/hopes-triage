@@ -246,13 +246,16 @@ with tab_overview:
                          [[r["scheduled_weekday"], r["high"] / r["appointments"]] for r in by_day], "pct1"),
             lambda: bars("What the model relies on",
                          [[x["feature"], x["importance"]] for x in SUMMARY.get("feature_importance", [])], "imp"),
-            lambda: bars("Appointments with an SMS reminder record, by clinic",
-                         [[r["clinic_code"], r["share_with_sms_record"]] for r in q.get("by_clinic", [])], "pct"),
             lambda: (bars("No-show rate by reminder lead time (hours before)",
                           [[f"{r['sms_lead_time_hours']:g} h", r["no_show_rate"]] for r in q.get("by_lead_time", [])], "pct1", highlight=True),
                      st.caption("Only appointments booked at least 3 days ahead can get a 72-hour reminder, so this gap "
                                 "reflects booking window as well as reminder timing. It is not proof that timing causes no-shows.")),
             lambda: bars("Reminder delivery outcomes", list(q.get("delivery_states", {}).items()), "count")])
+        cover = [r["share_with_sms_record"] for r in q.get("by_clinic", [])]
+        if cover:
+            lo, hi = f"{min(cover):.0%}", f"{max(cover):.0%}"
+            st.caption("SMS reminder records cover a similar share of appointments at every clinic "
+                       + (f"(about {lo} everywhere)." if lo == hi else f"({lo} to {hi})."))
 
 with tab_triage:
     st.markdown("### Appointment risk check")
