@@ -226,7 +226,7 @@ Modelling and app decisions, recorded by Paul (MLE-01 to MLE-22).
 - **No official lab turnaround target exists.** Slow orders are flagged against a team-chosen benchmark per panel.
 - **Duplicate handling affects every rate.** 30,000 duplicate IDs are removed, and the keep rule changes counts if duplicates conflict.
 
-
+**Reminder lead-time gap is confounded by booking window.** The ledger has no booking date. `sms_lead_time_hours` captures reminder send timing rather than booking lead time (MLE-06, MLE-10). Appointments booked at least 3 days ahead can receive a 72-hour reminder, and that bucket is open-ended while shorter windows catch near-term bookings. The 25.4% vs. ~16% gap is therefore treated as an observational association, not proof of a reminder-timing effect.
 
 ---
 
@@ -349,6 +349,8 @@ These manual tests are preliminary observations only. They do not establish that
 | 2026-12-07 | README: live app link, model_card.py in pipeline, Python 3.10 to 3.12, lab finding updated, daily risk list added | @jogan96 |
 | 2026-12-08 | Added Paul's modelling decisions to Section 3 as MLE-02 to MLE-22 (his hosting entry merged into MLE-01) | @jogan96 (for Paul) |
 | 2026-12-08 | Added initial qualitative fairness review findings from live app testing, covering booking channel, distance, insurance, specialty, clinic and reminder-status observations, with recommendations for further evaluation | @sewaesque |
+| 2026-12-20 | Added booking-window confounding limitation (missing booking timestamp, 72-hour reminder gap) to Section 4 | @Hawa-Hardy |
 | 2026-12-21 | Dashboard walkout rate now uses checked-in patients as the denominator, matching Section 2 (0.6% overall, 1.4% urban flagship mornings); MLE-18 updated | @jogan96 (for Stella) |
 | 2026-12-21 | Triage actions updated: confirmed patients get no follow-up, and do-not-disturb patients are not phoned (high risk gets a waitlist backfill instead); MLE-15 and fairness review section 5 updated | @jogan96 (for Paul) |
 | 2026-12-21 | Removed earlier visits and no-shows from the Triage form (zero model weight); MLE-07 updated. 72h reminder bar now highlighted, with a booking-window caveat | @jogan96 (for Paul) |
+
