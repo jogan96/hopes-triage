@@ -27,7 +27,7 @@ Biggest drivers of no-shows:
 
 * **Flat / minor factors with minimal effects:** Age, shift, day of week, hour, month, city/clinic tier, holidays, and rain show only small differences in this first pass.
 
-* **SMS caveat:** Only ~21.05% of booked rows (320,000 / 16.0% of all 2,000,000 rows) have an SMS log. Rows with a 72.0-hour reminder lead time show a higher no-show rate (25.35%) than 2-48 hours (~16.0%-16.4%), but this comparison is confounded by the unbound booking window and should not be read as an effect of reminder timing. Booking lead time and cancellations are not captured in the data.
+* **SMS caveat:** Only ~21.05% of booked rows (320,000 / 16.0% of all 2,000,000 rows) have an SMS log. Rows with a 72.0-hour reminder lead time show a higher no-show rate (25.35%) than 2-48 hours (~16.0%-16.4%), but this comparison is confounded by booking window and should not be read as an effect of reminder timing. Booking lead time and cancellations are not captured in the data.
 
 ---
 
