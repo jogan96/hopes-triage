@@ -101,7 +101,12 @@ def sms_note(status):
 def action(tier, status):
     if status == "Delivered_Reschedule":
         return "Patient asked to reschedule: offer a new slot and release this one."
-    unreachable = status in ("Failed_DND", "Undelivered")
+    if status == "Delivered_Confirmed":
+        return "Patient confirmed: no follow-up needed."
+    if status == "Failed_DND":
+        return ("Patient is on do-not-disturb: do not call or re-send. Prepare a waitlist backfill in case they do not attend."
+                if tier == "High" else "Patient is on do-not-disturb: do not call or re-send. No extra action.")
+    unreachable = status == "Undelivered"
     if tier == "High":
         if status == "No_Record":
             return "Phone call now. No reminder was sent: call, then record it."
@@ -243,8 +248,10 @@ with tab_overview:
                          [[x["feature"], x["importance"]] for x in SUMMARY.get("feature_importance", [])], "imp"),
             lambda: bars("Appointments with an SMS reminder record, by clinic",
                          [[r["clinic_code"], r["share_with_sms_record"]] for r in q.get("by_clinic", [])], "pct"),
-            lambda: bars("No-show rate by reminder lead time (hours before)",
-                         [[f"{r['sms_lead_time_hours']:g} h", r["no_show_rate"]] for r in q.get("by_lead_time", [])], "pct1"),
+            lambda: (bars("No-show rate by reminder lead time (hours before)",
+                          [[f"{r['sms_lead_time_hours']:g} h", r["no_show_rate"]] for r in q.get("by_lead_time", [])], "pct1", highlight=True),
+                     st.caption("Only appointments booked at least 3 days ahead can get a 72-hour reminder, so this gap "
+                                "reflects booking window as well as reminder timing. It is not proof that timing causes no-shows.")),
             lambda: bars("Reminder delivery outcomes", list(q.get("delivery_states", {}).items()), "count")])
 
 with tab_triage:
@@ -266,9 +273,6 @@ with tab_triage:
             weekday = st.selectbox("Day of the week", [d for d in WEEKDAYS if d in OPTIONS["weekday"]], key="weekday")
             sms = st.selectbox("Reminder record", list(SMS_LABELS), format_func=SMS_LABELS.get, key="sms",
                                help="Choose “Not sent” if no reminder has been sent.")
-            c5, c6 = st.columns(2)
-            visits = c5.number_input("Earlier visits (optional)", min_value=0, max_value=500, value=None, step=1, key="visits")
-            shows = c6.number_input("Earlier no-shows (optional)", min_value=0, max_value=500, value=None, step=1, key="shows")
             submitted = st.form_submit_button("Check risk")
 
     with right:
@@ -276,14 +280,11 @@ with tab_triage:
             st.info("Fill in the form and choose “Check risk” to see the risk tier and the suggested action.")
         elif distance is None:
             st.error("Enter the distance to the clinic.")
-        elif shows is not None and (visits is None or shows > visits):
-            st.error("Earlier no-shows cannot be larger than earlier visits, and they need earlier visits.")
         else:
             r = predict({"clinic_code": clinic, "specialty": specialty, "booking_channel": channel,
                          "insurance_plan": insurance, "distance_km": float(distance), "scheduled_weekday": weekday,
                          "scheduled_hour": int(hour), "sms_status": sms,
-                         "prior_visits": None if visits is None else int(visits),
-                         "prior_no_shows": None if shows is None else int(shows)})
+                         "prior_visits": None, "prior_no_shows": None})
             with st.container(border=True):
                 st.markdown(f"## :{TIER_COLOR[r['tier']]}[{r['tier']} risk]")
                 st.markdown(f"Estimated chance of a no-show: **{r['p'] * 100:.0f}%**")

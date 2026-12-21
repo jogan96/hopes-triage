@@ -22,13 +22,13 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 - **Distance matters most:** patients living more than 15 km away miss about 31% of appointments, compared with about 19% for those closer.
 - **Booking channel:** call-centre bookings have the highest no-show rate (26.2%), compared with about 19% for the app and WhatsApp.
 - **Payment:** self-pay patients miss 24.9%, compared with about 20% for patients with insurance or the national scheme.
-- **Reminder timing:** reminders sent 72 hours ahead are linked to more no-shows (25.4%) than those sent 2–48 hours ahead (about 16%). Only about 16% of appointments have an SMS record, so this is a pattern, not proof.
+- **Reminder timing:** reminders sent 72 hours ahead are linked to more no-shows (25.4%) than those sent 2–48 hours ahead (about 16%). Only appointments booked at least 3 days ahead can get a 72-hour reminder, and the data has no booking date, so this gap may reflect booking window rather than reminder timing. It is a pattern, not proof.
 - **No clear effect:** day of the week, public holidays, rainy days. No-show rates were also about the same whether an SMS reminder was delivered or not (about 17%).
 
 **Operations**
 
 - **Waits overall:** the typical wait before seeing a doctor is 65 min, and 9 in 10 patients wait less than 111 min.
-- **Morning rush:** at urban flagship clinics, the morning shift wait is nearly double (90 min vs 47–51 min at other branches and shifts), and 88% of all walkouts (patients who leave without being seen) happen there: 9,069 of 10,335.
+- **Morning rush:** at urban flagship clinics, the morning shift wait is nearly double (90 min vs 47–51 min at other branches and shifts). 1.4% of checked-in patients there leave without being seen, against 0.6% overall, and that shift accounts for 88% of all walkouts (9,069 of 10,335)..
 - **Lab delays:** during analyser downtime, lab results take about three times longer (typically 37 min normally vs 112 min during downtime). This happens across all clinic tiers and specialties.
 - **Kiosk queues:** 25% of kiosk check-ins go over the queue threshold (62,212 of 249,457), but this isn't linked to longer waits. Kiosk data covers 12% of visits.
 - **No effect on waits:** insurance (HMO) verification at the kiosk, weather and public holidays.
@@ -37,7 +37,7 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 
 - **Support patients who live far away:** call them before their appointment, or offer telehealth follow-ups where suitable.
 - **Confirm call-centre bookings:** add a confirmation step or follow-up call for appointments booked by phone.
-- **Test shorter reminder timing:** trial reminders sent 24–48 hours ahead instead of 72, and compare no-show rates.
+- **Test reminder timing fairly:** for appointments booked at least 3 days ahead, randomly send some reminders 24–48 hours ahead and some 72 hours ahead, then compare no-show rates.
 - **Make it easy to cancel or reschedule:** let patients reply to the SMS reminder (or call a simple line) to cancel or move their appointment, so the slot can be offered to someone else.
 - **Use the triage tool daily:** flag high-risk appointments each morning so staff can follow up first.
 - **Spread the morning load:** stagger morning appointment slots, and add staff to morning shifts at urban flagship clinics.
@@ -96,7 +96,7 @@ The model estimates how likely a booked appointment is to be a no-show, so staff
 
 - **Method:** gradient boosting (scikit-learn `HistGradientBoostingClassifier`) with isotonic calibration, so scores read as probabilities.
 - **Risk tiers:** High = top 10% of risk scores (0.287 and above), Medium = next 20% (0.225 and above), Low = the rest. Each tier comes with a suggested action.
-- **Inputs (known at booking):** booking channel, insurance plan, distance to clinic, specialty, clinic, weekday and hour, shift, and (optional) earlier visits and no-shows.
+- **Inputs (known at booking):** booking channel, insurance plan, distance to clinic, specialty, clinic, weekday and hour, and shift. Earlier visits and no-shows were removed from the form because the model gave them no weight.
 - **Left out on purpose:** age and gender (kept out for fairness; used only to check the model treats groups equally), roster staffing, public holidays and weather (no effect found), SMS reminder fields (incomplete records; used for suggested actions only), and anything recorded after arrival (it would give away the answer).
 - **Evaluation:** time-based split: trained on 911,980, validated on 304,007 and tested on 303,966 later appointments. Ranking score (ROC-AUC) 0.59, where 0.5 is chance; PR-AUC 0.28 against a 0.21 base rate. The top 10% of risk scores catch about 16% of no-shows, 1.6 times better than random. Accuracy is similar across gender, insurance, branch type and age bands.
 - **Main drivers:** distance (risk jumps beyond 15 km), booking channel (call centre) and payment type (self-pay).
@@ -107,7 +107,7 @@ Privacy check: [docs/model_privacy_summary.md](docs/model_privacy_summary.md)
 ## Limitations
 
 - **No cancelled status.** The data doesn't separate cancellations from no-shows, so some "no-shows" may have been cancelled in advance.
-- **No booking date.** We can't measure how far ahead appointments were booked (lead time), which is a known driver of no-shows.
+- **No booking date.** We can't measure how far ahead appointments were booked (lead time), which is a known driver of no-shows. It also means booking lead time can't be separated from reminder timing.
 - **Limited SMS records.** Only about 16% of appointments have an SMS record. A missing record is treated as "no reminder sent" (DE-12).
 - **Estimated holiday dates.** Eid dates are estimated from the lunar calendar and can differ by a day between countries.
 - **Approximate weather.** One weather point per city, and rainy days may be over-counted.
