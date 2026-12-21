@@ -16,9 +16,9 @@
       "label": "9 in 10 patients wait less than this"
     },
     {
-      "value": 0.005219214587742648,
+      "value": 0.006271546113613594,
       "unit": "pct1",
-      "label": "walkout rate (left without being seen)"
+      "label": "walkout rate (checked-in patients who left without being seen)"
     },
     {
       "value": 0.2493896743727376,
@@ -158,8 +158,8 @@
     },
     {
       "title": "Waits and walkouts",
-      "takeaway": "The typical wait is 65 min, but Urban Flagship \u00b7 Morning (07-13) is slowest at 90 min (about 51 min elsewhere) and has the most walkouts (1.2%).",
-      "note": "Time from check-in to the start of the consultation (invalid times excluded). Typical is the middle patient; slowest 10% is the wait that 9 in 10 patients beat. Walkout rate is the share of all appointments, including no-shows, where the patient left without being seen.",
+      "takeaway": "The typical wait is 65 min, but Urban Flagship \u00b7 Morning (07-13) is slowest at 90 min (about 51 min elsewhere) and has the most walkouts (1.4%).",
+      "note": "Time from check-in to the start of the consultation (invalid times excluded). Typical is the middle patient; slowest 10% is the wait that 9 in 10 patients beat. Walkout rate is the share of checked-in patients who left without being seen (no-shows excluded).",
       "charts": [
         {
           "type": "bars",
@@ -276,27 +276,27 @@
           "items": [
             [
               "Diagnostic_Center \u00b7 Afternoon (13-19)",
-              0.0007444360655103737
+              0.0008951094474733502
             ],
             [
               "Diagnostic_Center \u00b7 Morning (07-13)",
-              0.0008644657835097311
+              0.0010373211321939623
             ],
             [
               "Suburban_Satellite \u00b7 Afternoon (13-19)",
-              0.0011011952556837733
+              0.0013258844408841992
             ],
             [
               "Suburban_Satellite \u00b7 Morning (07-13)",
-              0.0011922288857650644
+              0.0014324070434452389
             ],
             [
               "Urban_Flagship \u00b7 Afternoon (13-19)",
-              0.0010382127520791433
+              0.0012472288338410405
             ],
             [
               "Urban_Flagship \u00b7 Morning (07-13)",
-              0.011936365706343556
+              0.014343555759406582
             ]
           ]
         },

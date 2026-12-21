@@ -12,7 +12,7 @@ MIN_CELL = 30
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 SHIFTS = {"Morning_07_13": "Morning (07-13)", "Afternoon_13_19": "Afternoon (13-19)"}
 SERIES = ["Typical", "Slowest 10%"]
-COLS = ["booking_channel", "insurance_plan", "clinic_code", "branch_tier", "scheduled_weekday", "scheduled_hour",
+COLS = ["checkin_local", "booking_channel", "insurance_plan", "clinic_code", "branch_tier", "scheduled_weekday", "scheduled_hour",
         "shift_window", "distance_km", "is_no_show", "is_left_without_seen", "is_wait_time_invalid", "wait_minutes",
         "kiosk_event_count", "kiosk_queue_threshold_breach", "kiosk_max_queue_depth_at_checkin",
         "has_lab", "lab_turnaround_hours", "lab_panel_type", "lab_analyzer_downtime"]
@@ -62,7 +62,7 @@ def main():
     booked["distance_band"] = pd.cut(dist, [-0.01, 5, 10, 15, 20, 30, 1e9],
                                      labels=["0-5 km", "5-10 km", "10-15 km", "15-20 km", "20-30 km", "30+ km"])
     valid = d[d["is_wait_time_invalid"] == False]  # noqa: E712  (invalid waits excluded, as in the decision log)
-    valid = valid.assign(is_lwbs=valid["is_left_without_seen"].astype(float))
+    valid = valid.assign(is_lwbs=valid["is_left_without_seen"].astype(float).where(valid["checkin_local"].notna()))  # walkout rate uses checked-in patients only (decision log)
     labs = d[d["has_lab"] == True].copy()  # noqa: E712
     labs["downtime"] = labs["lab_analyzer_downtime"].astype("float")
     kiosk = d[d["kiosk_event_count"].notna()].copy()
@@ -101,7 +101,7 @@ def main():
         {"value": float(rate), "unit": "pct1", "label": "no-show rate (booked appointments)"},
         {"value": float(valid["wait_minutes"].median()), "unit": "min", "label": "typical wait before consultation"},
         {"value": float(p90(valid["wait_minutes"])), "unit": "min", "label": "9 in 10 patients wait less than this"},
-        {"value": float(valid["is_lwbs"].mean()), "unit": "pct1", "label": "walkout rate (left without being seen)"},
+        {"value": float(valid["is_lwbs"].mean()), "unit": "pct1", "label": "walkout rate (checked-in patients who left without being seen)"},
         {"value": float(kiosk["breach"].mean()), "unit": "pct1", "label": "kiosk check-ins hitting a queue breach"},
         {"value": float(labs["lab_turnaround_min"].median()), "unit": "min",
          "label": f"typical lab result time (about {labs['lab_turnaround_hours'].median():.1f} h)"},
@@ -116,9 +116,9 @@ def main():
             bars(booked, "scheduled_weekday", "is_no_show", "mean", "No-show rate by weekday", "pct1", DAYS)]},
         {"title": "Waits and walkouts", "takeaway": take_wait,
          "note": "Time from check-in to the start of the consultation (invalid times excluded). Typical is the middle patient; "
-                 "slowest 10% is the wait that 9 in 10 patients beat. Walkout rate is the share of all appointments, "
-                 "including no-shows, where the patient left without being seen.",
-         "charts": [
+                 "slowest 10% is the wait that 9 in 10 patients beat. Walkout rate is the share of checked-in "
+                 "patients who left without being seen (no-shows excluded).",
+        "charts": [
             bars(valid, "clinic_code", "wait_minutes", "median", "Typical wait by clinic (minutes)", "min"),
             grouped(valid, ["branch_tier", "shift_window"], "wait_minutes", "Wait before consultation by branch tier and shift (minutes)", "min", SHIFTS),
             bars(valid, ["branch_tier", "shift_window"], "is_lwbs", "mean", "Walkout rate by branch tier and shift", "pct1", names=SHIFTS),
