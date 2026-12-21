@@ -327,7 +327,7 @@ These manual tests are preliminary observations only. They do not establish that
 | 2026-11-29 | Phone numbers must exist for SMS | Contact details are direct identifiers | Where are they stored, and do they ever reach the repo? **Update 2026-12-05:** no phone numbers or contact details exist in the data provided (SMS log columns checked). | @jogan96 |
 | 2026-11-29 | SMS coverage is about 16%; Failed_DND and Undelivered may reflect phone access | Patients without SMS records could look higher risk for reasons unrelated to attendance | Will the model use SMS fields, and how are missing records treated? | Paul, @Hawa-Hardy |
 | 2026-11-29 | insurance_plan and hmo_tier can stand in for income | The model could treat lower-income patients unequally | Are these model inputs? | Paul |
-| 2026-11-29 | distance_km, city and gender are possible fairness inputs | Groups could be ranked unequally | Review in the 4 December fairness review. **Update:** review pending the redesigned tool. | @sewaesque, Paul |
+| 2026-11-29 | distance_km, city and gender are possible fairness inputs | Groups could be ranked unequally | Review in the 4 December fairness review. **Update (2026-12-08):** Initial qualitative review completed on the live app (see Fairness Review above); quantitative evaluation by group still recommended. | @sewaesque, Paul |
 | 2026-11-29 | The risk ranking could be used to deprioritise patients | High-risk patients could get worse access | Agree that the score only triggers extra support, such as reminders or calls, never fewer slots | Whole team |
 | 2026-11-29 | No-show and walkout labels may be incomplete (kiosk detected 1,537 walkouts; ledger has 10,335 Left_Without_Seen) | The model learns from imperfect labels | Note in limitations | @Hawa-Hardy, Paul |
 
@@ -355,4 +355,5 @@ These manual tests are preliminary observations only. They do not establish that
 | 2026-12-21 | Triage actions updated: confirmed patients get no follow-up, and do-not-disturb patients are not phoned (high risk gets a waitlist backfill instead); MLE-15 and fairness review section 5 updated | @jogan96 (for Paul) |
 | 2026-12-21 | Removed earlier visits and no-shows from the Triage form (zero model weight); MLE-07 updated. 72h reminder bar now highlighted, with a booking-window caveat | @jogan96 (for Paul) |
 | 2026-12-21 | Collapsed four flat charts into one-line takeaways; MLE-18 updated | @jogan96 (for Paul and Stella) |
+| 2026-12-21 | Marked the initial fairness review as complete in the open risks table (review done 2026-12-08, Section 5) | @jogan96 |
 
