@@ -54,6 +54,16 @@ def hourly(valid):
                        {"name": SERIES[1], "values": [float(v) for v in g["p90"]]}]}
 
 
+def spread(d, by, value, how="mean"):
+    """Lowest and highest group value (groups under MIN_CELL hidden), for one-line takeaways."""
+    g = d.groupby(by, observed=True)[value].agg(["count", how])
+    g = g[g["count"] >= MIN_CELL][how]
+    return g.min(), g.max()
+
+def rng(lo, hi, f, unit=""):
+    a, b = format(lo, f), format(hi, f)
+    return f"about {a}{unit} everywhere" if a == b else f"{a}{unit} to {b}{unit}"
+
 def main():
     d = pd.read_parquet(P / "analysis_dataset.parquet", columns=COLS)
     booked = d[d["booking_channel"].astype(str) != "Walk_In"].copy()
@@ -108,12 +118,15 @@ def main():
         {"value": float(p90(labs["lab_turnaround_min"])), "unit": "min",
          "label": f"9 in 10 lab results are back within this (about {p90(labs['lab_turnaround_hours']):.1f} h)"}]
 
+    wk_lo, wk_hi = spread(booked, "scheduled_weekday", "is_no_show")
+    q_lo, q_hi = spread(kiosk, "clinic_code", "kiosk_max_queue_depth_at_checkin")
+    lab_lo, lab_hi = spread(labs, "lab_panel_type", "lab_turnaround_min", "median")
+
     sections = [
-        {"title": "No-shows", "takeaway": take_ns, "note": "Booked appointments only (walk-ins excluded).", "charts": [
+        {"title": "No-shows", "takeaway": take_ns, "note": f"Booked appointments only (walk-ins excluded). No-show rates are flat across weekdays ({rng(wk_lo, wk_hi, '.1%')}).", "charts": [
             bars(booked, "distance_band", "is_no_show", "mean", "No-show rate by distance to clinic", "pct1"),
             bars(booked, "booking_channel", "is_no_show", "mean", "No-show rate by booking channel", "pct1"),
-            bars(booked, "insurance_plan", "is_no_show", "mean", "No-show rate by insurance plan", "pct1"),
-            bars(booked, "scheduled_weekday", "is_no_show", "mean", "No-show rate by weekday", "pct1", DAYS)]},
+            bars(booked, "insurance_plan", "is_no_show", "mean", "No-show rate by insurance plan", "pct1")]},
         {"title": "Waits and walkouts", "takeaway": take_wait,
          "note": "Time from check-in to the start of the consultation (invalid times excluded). Typical is the middle patient; "
                  "slowest 10% is the wait that 9 in 10 patients beat. Walkout rate is the share of checked-in "
@@ -123,14 +136,13 @@ def main():
             grouped(valid, ["branch_tier", "shift_window"], "wait_minutes", "Wait before consultation by branch tier and shift (minutes)", "min", SHIFTS),
             bars(valid, ["branch_tier", "shift_window"], "is_lwbs", "mean", "Walkout rate by branch tier and shift", "pct1", names=SHIFTS),
             hourly(valid)]},
-        {"title": "Congestion", "takeaway": take_cong, "note": f"Kiosk data covers {coverage:.0f}% of appointments.", "charts": [
-            bars(kiosk, "clinic_code", "breach", "mean", "Share of check-ins with a queue-threshold breach", "pct1"),
-            bars(kiosk, "clinic_code", "kiosk_max_queue_depth_at_checkin", "mean", "Average queue depth at check-in", "num")]},
+        {"title": "Congestion", "takeaway": take_cong, "note": f"Kiosk data covers {coverage:.0f}% of appointments. Average queue depth at check-in is similar across clinics ({rng(q_lo, q_hi, '.1f')}).", "charts": [
+            bars(kiosk, "clinic_code", "breach", "mean", "Share of check-ins with a queue-threshold breach", "pct1")]},
         {"title": "Lab results", "takeaway": take_lab,
          "note": "Minutes from sample collection to result. Orders with a result time before the sample time (data errors) are excluded"
-                 + (f" ({n_neg:,} orders)." if n_neg else " (none found)."),
+                 + (f" ({n_neg:,} orders)." if n_neg else " (none found).")
+                 + f" Typical result time is similar across test panels ({rng(lab_lo, lab_hi, '.0f', ' min')}).",
          "charts": [
-            bars(labs, "lab_panel_type", "lab_turnaround_min", "median", "Typical lab result time by test panel (minutes)", "min"),
             grouped(labs, "downtime", "lab_turnaround_min", "Lab result time: normal operation vs analyzer downtime (minutes)", "min",
                     names={0.0: "Normal operation", 1.0: "Analyzer downtime"})]}]
     OUT.parent.mkdir(parents=True, exist_ok=True)
